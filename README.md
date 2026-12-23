@@ -26,7 +26,7 @@ Rules:
 
 - A slot's `@version` is the build time (`YYYY.MM.DD.HHMM`), so every change is newer than the last. The script's own version is kept as a `// Script version:` comment under the header.
 - Filled slots come first; a new script takes the lowest empty slot.
-- Each slot's position in the import files equals its number, and the external scripts follow from 21, so sorting by `#` shows the slots in order.
+- Each slot's position in the import files equals its number, and the external scripts follow from 21 in the order listed in `slots.json`, so sorting by `#` shows the slots in order.
 - Turning a script off for every device means putting its slot back to empty.
 
 ## New device

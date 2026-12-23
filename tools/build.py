@@ -111,7 +111,7 @@ def main():
         own.append(entry(name or 'Empty Slot', text, i, True, f'{RAW}/{n}.user.js'))
 
     external = []
-    for pos, (name, meta) in enumerate(sorted(cfg['external'].items(), key=lambda kv: kv[0].lower()), SLOTS + 1):
+    for pos, (name, meta) in enumerate(cfg['external'].items(), SLOTS + 1):
         src = (ROOT / 'external' / f'{name}.user.js').read_text(encoding='utf-8')
         m = re.search(r'//\s*@name\s+(.+)', src)
         external.append(entry(m.group(1).strip(), src, pos, meta['enabled'], meta['file_url']))
