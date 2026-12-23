@@ -1,0 +1,23 @@
+{
+  "slots": {
+    "01": "Bilibili Audio Only",
+    "02": "Bilingual Webpage Translate",
+    "03": "Dictation Hotkey",
+    "04": "Stop Auto Scroll",
+    "05": "Turn Off the Light"
+  },
+  "external": {
+    "AutoPager": {
+      "enabled": false,
+      "file_url": "https://update.greasyfork.org/scripts/419215/%E8%87%AA%E5%8A%A8%E6%97%A0%E7%BC%9D%E7%BF%BB%E9%A1%B5.user.js"
+    },
+    "Bilibili Accelerator": {
+      "enabled": true,
+      "file_url": "https://update.greasyfork.org/scripts/582026/Bilibili%20Accelerator.user.js"
+    },
+    "Redirect": {
+      "enabled": false,
+      "file_url": "https://update.greasyfork.org/scripts/416338/redirect%20%E5%A4%96%E9%93%BE%E8%B7%B3%E8%BD%AC.user.js"
+    }
+  }
+}

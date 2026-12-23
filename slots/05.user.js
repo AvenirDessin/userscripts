@@ -1,120 +1,67 @@
 // ==UserScript==
-// @name         Dictation Hotkey
+// @name         Turn Off the Light
 // @namespace    https://github.com/AvenirDessin/userscripts
-// @version      1.1
-// @description  在 claude.ai 和 chatgpt.com 网页版用 右Alt+右Ctrl 开始 / 结束语音听写（等同于点击输入框里的听写按钮）
-// @match        https://claude.ai/*
-// @match        https://chatgpt.com/*
+// @version      2026.12.23.1253
+// @description  Turn off the Bilibili light in one click (press i or I)
+// @match        https://www.bilibili.com/video/*
+// @match        https://www.bilibili.com/bangumi/play/*
+// @match        https://www.bilibili.com/list/*
+// @match        https://www.bilibili.com/festival/*
 // @grant        none
 // @run-at       document-idle
 // @updateURL    https://raw.githubusercontent.com/AvenirDessin/userscripts/main/slots/05.user.js
 // @downloadURL  https://raw.githubusercontent.com/AvenirDessin/userscripts/main/slots/05.user.js
 // ==/UserScript==
+// Script version: 2026-10-24
 
-(() => {
+(function () {
   'use strict';
 
-  // ---------- 各网站的目标按钮（按真实 aria-label 精确匹配，均已实测）----------
-  // start：空闲时点它，开始听写
-  // finish：听写中点它，结束并把文字放进输入框（不发送）
-  //
-  // Claude（英文界面）
-  //   空闲：  Dictate            → 开始
-  //   听写中：Finish dictation   → 结束
-  //           Cancel dictation   → 永远不点
-  //
-  // ChatGPT（中文界面 / 英文界面）
-  //   空闲：  听写 / Dictate                    → 开始
-  //   听写中：停止听写 / Stop dictation         → 结束
-  //           转录并发送 / Transcribe and send  → 永远不点（会直接发出去）
-  //           取消听写 / Cancel dictation       → 永远不点
-  const SITES = {
-    'claude.ai': {
-      start: ['Dictate'],
-      finish: ['Finish dictation'],
-    },
-    'chatgpt.com': {
-      start: ['听写', 'Dictate'],
-      finish: ['停止听写', 'Stop dictation'],
-    },
+  // 新旧版播放器里“关灯”开关可能出现的位置，按顺序尝试
+  const SELECTORS = [
+    '.bpx-player-ctrl-btn.bpx-player-ctrl-lamp',                          // 旧写法：独立的灯泡按钮
+    '.bpx-player-ctrl-setting-lightoff input',                            // 新版：设置菜单里的“关灯模式”开关
+    '.bpx-player-ctrl-setting-lightoff .bui-switch-input',
+    '.bpx-player-ctrl-setting-lightoff .bui-checkbox-input',
+    '.bilibili-player-video-btn-setting-right-others-content-lightoff input', // 更早的旧版播放器
+  ];
+
+  const findSwitch = () => {
+    for (const s of SELECTORS) {
+      const el = document.querySelector(s);
+      if (el) return el;
+    }
+    return null;
   };
 
-  const site = SITES[location.hostname];
-  if (!site) return;
+  // 正在打字时不触发：普通输入框、可编辑区域，以及评论区 Shadow DOM 里的输入框
+  const isTyping = (e) => e.composedPath().some((el) =>
+    el instanceof HTMLElement &&
+    (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)));
 
-  // 只认用户真正点得到的按钮。
-  // Claude 录音时会在同一位置叠放一个隐藏的“Finish dictation”副本（inert、不可见），必须排除。
-  function isClickable(el) {
-    const r = el.getBoundingClientRect();
-    if (r.width === 0 || r.height === 0) return false;
-    if (el.disabled || el.getAttribute('aria-busy') === 'true') return false;
-    if (el.closest('[inert]')) return false;
-    const cs = getComputedStyle(el);
-    return cs.visibility !== 'hidden' && cs.pointerEvents !== 'none';
-  }
+  const toggleLight = () => {
+    let sw = findSwitch();
+    if (sw) { sw.click(); return; }
 
-  function findButton(labels) {
-    return [...document.querySelectorAll('button[aria-label]')].find((b) =>
-      labels.includes(b.getAttribute('aria-label')) && isClickable(b));
-  }
+    // 设置菜单是懒加载的：先模拟鼠标移到“设置”按钮上，让菜单渲染出来再找
+    const setting = document.querySelector('.bpx-player-ctrl-setting');
+    if (!setting) { console.warn('[关灯] 没找到播放器设置按钮'); return; }
+    setting.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
+    setting.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    setTimeout(() => {
+      sw = findSwitch();
+      if (sw) sw.click();
+      else console.warn('[关灯] 没找到关灯开关，B站可能又改了页面结构');
+      setting.dispatchEvent(new MouseEvent('mouseleave', { bubbles: true }));
+      setting.dispatchEvent(new MouseEvent('mouseout', { bubbles: true }));
+    }, 150);
+  };
 
-  // 听写中优先找“结束”；找不到再找“开始”。都找不到（例如正在转写）就不动作。
-  function findTarget() {
-    return findButton(site.finish) || findButton(site.start);
-  }
-
-  // 模拟一次完整的鼠标点击，兼容只监听 pointer 事件的按钮
-  function realClick(el) {
-    const r = el.getBoundingClientRect();
-    const base = {
-      bubbles: true, cancelable: true, composed: true, view: window, button: 0,
-      clientX: r.left + r.width / 2, clientY: r.top + r.height / 2,
-      pointerId: 1, pointerType: 'mouse', isPrimary: true,
-    };
-    el.dispatchEvent(new PointerEvent('pointerdown', { ...base, buttons: 1 }));
-    el.dispatchEvent(new MouseEvent('mousedown', { ...base, buttons: 1 }));
-    el.dispatchEvent(new PointerEvent('pointerup', { ...base, buttons: 0 }));
-    el.dispatchEvent(new MouseEvent('mouseup', { ...base, buttons: 0 }));
-    el.dispatchEvent(new MouseEvent('click', { ...base, buttons: 0 }));
-  }
-
-  // ---------- 快捷键：右 Alt + 右 Ctrl（只按这两个键，不加其他键）----------
-  // e.code 报告的是物理键位：AltRight / ControlRight，和左边的键、键盘布局、输入法都无关。
-  // 规则：只有这两个键同时按下、期间没按过任何别的键，松开时才触发。
-  const TARGET = new Set(['AltRight', 'ControlRight']);
-  const held = new Set();
-  let armed = false;    // 两个键都已按下
-  let polluted = false; // 期间按过别的键
-
-  function reset() { held.clear(); armed = false; polluted = false; }
-
-  window.addEventListener('keydown', (e) => {
-    if (e.repeat) return;
-    held.add(e.code);
-    if (!TARGET.has(e.code)) {
-      if (held.has('AltRight') || held.has('ControlRight')) polluted = true;
-      return;
-    }
-    if (held.size === 2 && held.has('AltRight') && held.has('ControlRight')) {
-      armed = true;
-      e.preventDefault();
-    }
+  document.addEventListener('keydown', (e) => {
+    if (e.code !== 'KeyI') return;                       // 按物理按键判断，中文输入法开着也能用
+    if (e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return;
+    if (isTyping(e)) return;
+    e.preventDefault();
+    toggleLight();
   }, true);
-
-  window.addEventListener('keyup', (e) => {
-    if (armed && TARGET.has(e.code)) {
-      e.preventDefault(); // 避免松开 Alt 时激活浏览器菜单
-      e.stopPropagation();
-      if (!polluted) {
-        const btn = findTarget();
-        if (btn) realClick(btn); // 第一次开始听写，第二次结束并转成文字
-      }
-      armed = false;
-    }
-    held.delete(e.code);
-    if (held.size === 0) polluted = false;
-  }, true);
-
-  // 切出窗口时收不到松开事件，回来时清零，避免按键状态卡住
-  window.addEventListener('blur', reset);
 })();
