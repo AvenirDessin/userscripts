@@ -31,6 +31,13 @@ Rules:
 - Changes go through this repo. Tampermonkey's changelog says a script edited in its own editor is no longer updated automatically.
 - A new external script is installed from its link as usual, then added to `slots.json` and `external/` so it joins `All Scripts.txt`.
 
+## Working in this repo
+
+1. Add or change a script in `scripts/` (its own `@name` and `@version` as written).
+2. For a new script, put its name in the lowest empty slot in `slots.json` and in `order` where it should show.
+3. Run `python3 tools/build.py`, commit and push to `main`.
+4. Tell Allen what changed. Code-only changes arrive by themselves; filling or freeing a slot asks him to confirm once on his devices.
+
 ## New device
 
 Install Tampermonkey, then Utilities → Import from file → `All Scripts.txt` (or `Own Scripts.txt`). Leave empty slots enabled: with the default settings, a disabled script is skipped by the automatic check and only updated by a manual Trigger Update.
