@@ -1,17 +1,10 @@
 // ==UserScript==
-// @name         Slot Test Alpha
+// @name         Slot 01 (empty)
 // @namespace    https://github.com/AvenirDessin/userscripts
-// @version      2
-// @description  Test fill of slot 01: renames the slot and marks example.com.
-// @match        https://example.com/*
+// @version      3
+// @description  Empty slot. Filled from the repo when a script is assigned to it.
+// @match        https://slot.invalid/*
 // @updateURL    https://raw.githubusercontent.com/AvenirDessin/userscripts/main/slots/01.user.js
 // @downloadURL  https://raw.githubusercontent.com/AvenirDessin/userscripts/main/slots/01.user.js
 // @grant        none
 // ==/UserScript==
-
-(function () {
-  const m = document.createElement('p');
-  m.id = 'slot01-marker';
-  m.textContent = 'SLOT01 v2 active';
-  document.body.prepend(m);
-})();
