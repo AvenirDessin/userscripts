@@ -19,5 +19,30 @@
       "enabled": false,
       "file_url": "https://update.greasyfork.org/scripts/416338/redirect%20%E5%A4%96%E9%93%BE%E8%B7%B3%E8%BD%AC.user.js"
     }
-  }
+  },
+  "order": [
+    "Bilibili Audio Only",
+    "Bilingual Webpage Translate",
+    "Dictation Hotkey",
+    "Stop Auto Scroll",
+    "Turn Off the Light",
+    "Empty Slot 06",
+    "Empty Slot 07",
+    "Empty Slot 08",
+    "Empty Slot 09",
+    "Empty Slot 10",
+    "Empty Slot 11",
+    "Empty Slot 12",
+    "Empty Slot 13",
+    "Empty Slot 14",
+    "Empty Slot 15",
+    "Empty Slot 16",
+    "Empty Slot 17",
+    "Empty Slot 18",
+    "Empty Slot 19",
+    "Empty Slot 20",
+    "Bilibili Accelerator",
+    "AutoPager",
+    "Redirect"
+  ]
 }

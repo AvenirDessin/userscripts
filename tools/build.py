@@ -116,7 +116,16 @@ def main():
         m = re.search(r'//\s*@name\s+(.+)', src)
         external.append(entry(m.group(1).strip(), src, pos, meta['enabled'], meta['file_url']))
 
+    # Pack positions follow the display order in slots.json ("order"), which can differ from slot numbers.
+    order = cfg.get('order', [])
+    keys = [cfg['slots'].get(f'{i:02d}', f'Empty Slot {i:02d}') for i in range(1, SLOTS + 1)] + list(cfg['external'])
+    rank = {k: order.index(k) if k in order else len(order) + j for j, k in enumerate(keys)}
+    for e, k in zip(own + external, keys):
+        e['position'] = rank[k] + 1
     for fname, scripts in (('Own Scripts.txt', own), ('All Scripts.txt', own + external)):
+        scripts = sorted(scripts, key=lambda s: s['position'])
+        if fname == 'Own Scripts.txt':
+            scripts = [dict(s, position=i) for i, s in enumerate(scripts, 1)]
         pack = {'created_by': 'Tampermonkey', 'version': '1', 'scripts': scripts}
         (ROOT / fname).write_text(json.dumps(pack, ensure_ascii=False), encoding='utf-8')
     print('stamp', STAMP)
