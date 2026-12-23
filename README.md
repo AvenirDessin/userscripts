@@ -24,3 +24,14 @@ Tampermonkey only reads from this repo. Each slot file has a fixed update URL; a
 | 18 | (empty) |
 | 19 | (empty) |
 | 20 | (empty) |
+
+## New device
+
+Install Tampermonkey, then Utilities → Import from file → `Userscript Slots.zip`. Keep every slot enabled: disabled scripts are not updated by default.
+
+## Tested behavior (Tampermonkey 5.5.1, 2026-12-23)
+
+- A slot update can change `@name`, `@match` and `@grant`; the script is replaced in place, with no duplicate entry.
+- Code-only updates install without asking ("Don't ask me for simple script updates" is on).
+- Filling or freeing a slot changes `@match` / `@grant`, so Tampermonkey opens its update page once for confirmation.
+- `raw.githubusercontent.com` caches files for up to about 5 minutes after a push.
