@@ -36,7 +36,7 @@ def meta_lines(header):
 def stub(n):
     return '\n'.join([
         '// ==UserScript==',
-        '// @name         Empty Slot',
+        f'// @name         Empty Slot {n}',
         '// @description  Empty slot. Filled from the repo when a script is assigned to it.',
         '// @match        https://slot.invalid/*',
         '// @grant        none',
@@ -56,7 +56,7 @@ def to_slot(source, n):
     while lines and not lines[-1].strip():
         lines.pop()
     name_at = next(i for i, l in enumerate(lines) if re.match(r'\s*//\s*@name\s', l))
-    lines[name_at + 1:name_at + 1] = [f'// @namespace    {NS}/slots/{n}', '// @version      {VERSION}']
+    lines[name_at + 1:name_at + 1] = [f'// @namespace    {NS}', '// @version      {VERSION}']
     lines += [f'// @updateURL    {RAW}/{n}.user.js', f'// @downloadURL  {RAW}/{n}.user.js']
     new_header = '\n'.join(['// ==UserScript==', *lines, '// ==/UserScript=='])
     if own_version:
@@ -108,7 +108,7 @@ def main():
                 version = m.group(1)
         text = body.replace('{VERSION}', version, 1)
         path.write_text(text, encoding='utf-8', newline='')
-        own.append(entry(name or 'Empty Slot', text, i, True, f'{RAW}/{n}.user.js'))
+        own.append(entry(name or f'Empty Slot {n}', text, i, True, f'{RAW}/{n}.user.js'))
 
     external = []
     for pos, (name, meta) in enumerate(cfg['external'].items(), SLOTS + 1):

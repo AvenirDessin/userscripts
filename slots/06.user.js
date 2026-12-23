@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         Empty Slot
-// @namespace    https://github.com/AvenirDessin/userscripts/slots/06
-// @version      2026.12.23.1309
+// @name         Empty Slot 06
+// @namespace    https://github.com/AvenirDessin/userscripts
+// @version      2026.12.23.1316
 // @description  Empty slot. Filled from the repo when a script is assigned to it.
 // @match        https://slot.invalid/*
 // @grant        none

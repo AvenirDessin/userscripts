@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Bilibili Audio Only
-// @namespace    https://github.com/AvenirDessin/userscripts/slots/01
-// @version      2026.12.23.1309
+// @namespace    https://github.com/AvenirDessin/userscripts
+// @version      2026.12.23.1316
 // @description  哔哩哔哩直播只听声音：在画质菜单里选「纯音频」，弹幕和聊天照常；断线自动续上。
 // @author       天冰致琴（原作者）；Allen（修改）
 // @license      MIT

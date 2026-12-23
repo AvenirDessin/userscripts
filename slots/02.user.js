@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Bilingual Webpage Translate
-// @namespace    https://github.com/AvenirDessin/userscripts/slots/02
-// @version      2026.12.23.1309
+// @namespace    https://github.com/AvenirDessin/userscripts
+// @version      2026.12.23.1316
 // @description  Alt+Z 切换网页双语对照。裁剪自沉浸式翻译 1.36.5，只保留网页双语翻译
 // @match      *://*/*
 // @include    *
