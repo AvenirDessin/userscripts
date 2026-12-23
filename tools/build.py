@@ -86,7 +86,7 @@ def entry(name, source, position, enabled, file_url):
     return {
         'name': name, 'options': header_options(source),
         'storage': {'ts': 0, 'data': {}}, 'enabled': enabled, 'position': position,
-        'file_url': file_url, 'uuid': str(uuid.uuid4()),
+        'file_url': file_url, 'uuid': str(uuid.uuid5(uuid.NAMESPACE_URL, f'{NS}#{position}:{name}')),
         'source': base64.b64encode(source.encode('utf-8')).decode('ascii'),
     }
 
