@@ -22,14 +22,15 @@ Tampermonkey only reads from this repo. Each slot file has a fixed update URL, s
 | 05 | Turn Off the Light |
 | 06–20 | Empty Slot 06–20 |
 
-Rules:
+Rules, each with its reason so it can be re-derived. Rules marked *(also in memory)* are Allen's own conventions; they are kept in his Claude memory as well, because memory reaches every chat and this file only chats that open the repo. If the two ever differ, memory wins.
 
-- A slot's `@version` is the build time (`YYYY.MM.DD.HHMM`), so every change is newer than the last. The script's own version is kept as a `// Script version:` comment under the header.
-- A new script takes the lowest empty slot.
-- The order of scripts in the import files (the `#` column after import) follows `order` in `slots.json`, which mirrors the display order on my devices. It is independent of slot numbers, so scripts are referred to by name, not by row.
-- Turning a script off for every device means putting its slot back to empty.
-- Changes go through this repo. Tampermonkey's changelog says a script edited in its own editor is no longer updated automatically.
-- A new external script is installed from its link as usual, then added to `slots.json` and `external/` so it joins `All Scripts.txt`.
+- A slot's `@version` is the build time (`YYYY.MM.DD.HHMM`). Tampermonkey only installs a higher version, and a slot can swap between scripts whose own versions go up and down (or that come from other authors); a timestamp always rises. The script's own version is kept as a `// Script version:` comment under the header.
+- A new script takes the lowest empty slot, so the filled slots stay together at the top of the list.
+- The order of scripts in the import files (the `#` column after import) follows `order` in `slots.json`, which mirrors the display order on Allen's devices, so restoring from a pack looks the same as what he sees. This order is independent of slot numbers: rows can be dragged on one device, slots cannot.
+- Scripts are referred to by name, not by row number *(also in memory)*. After a drag, a row number no longer tells which slot a script is in; the name always does.
+- Turning a script off for every device means putting its slot back to empty. Enabled/disabled is a per-device switch the repo cannot reach; the slot's content is the only thing every device fetches.
+- Changes go through this repo, not Tampermonkey's own editor *(also in memory)*. The repo is the single source; and Tampermonkey's changelog says a script edited in its editor is no longer updated automatically (not tested here).
+- A new external script is installed from its link as usual, then added to `slots.json` and `external/` so it joins `All Scripts.txt`. External scripts update from their authors, not from this repo; the pack only carries a snapshot for restoring.
 
 ## Working in this repo
 
