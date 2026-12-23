@@ -36,7 +36,7 @@ def meta_lines(header):
 def stub(n):
     return '\n'.join([
         '// ==UserScript==',
-        f'// @name         Slot {n} (empty)',
+        '// @name         Empty Slot',
         '// @description  Empty slot. Filled from the repo when a script is assigned to it.',
         '// @match        https://slot.invalid/*',
         '// @grant        none',
@@ -56,7 +56,7 @@ def to_slot(source, n):
     while lines and not lines[-1].strip():
         lines.pop()
     name_at = next(i for i, l in enumerate(lines) if re.match(r'\s*//\s*@name\s', l))
-    lines[name_at + 1:name_at + 1] = [f'// @namespace    {NS}', '// @version      {VERSION}']
+    lines[name_at + 1:name_at + 1] = [f'// @namespace    {NS}/slots/{n}', '// @version      {VERSION}']
     lines += [f'// @updateURL    {RAW}/{n}.user.js', f'// @downloadURL  {RAW}/{n}.user.js']
     new_header = '\n'.join(['// ==UserScript==', *lines, '// ==/UserScript=='])
     if own_version:
@@ -64,9 +64,27 @@ def to_slot(source, n):
     return source.replace(header, new_header, 1)
 
 
+def header_options(source):
+    lines = meta_lines(HEADER_RE.search(source).group(0))
+
+    def values(key):
+        return [re.split(r'\s+', l.strip(), maxsplit=2)[2].strip() for l in lines
+                if re.match(rf'\s*//\s*@{key}\s', l)]
+    options = json.loads(json.dumps(OPTIONS))
+    run_at = values('run-at')
+    options['override'].update({
+        'orig_matches': values('match'), 'orig_includes': values('include'),
+        'orig_excludes': values('exclude'), 'orig_connects': values('connect'),
+        'orig_run_at': run_at[0] if run_at else 'document-idle', 'orig_run_in': [],
+        'orig_noframes': True if any(re.match(r'\s*//\s*@noframes\b', l) for l in lines) else None,
+        'orig_tags': [],
+    })
+    return options
+
+
 def entry(name, source, position, enabled, file_url):
     return {
-        'name': name, 'options': json.loads(json.dumps(OPTIONS)),
+        'name': name, 'options': header_options(source),
         'storage': {'ts': 0, 'data': {}}, 'enabled': enabled, 'position': position,
         'file_url': file_url, 'uuid': str(uuid.uuid4()),
         'source': base64.b64encode(source.encode('utf-8')).decode('ascii'),
@@ -90,7 +108,7 @@ def main():
                 version = m.group(1)
         text = body.replace('{VERSION}', version, 1)
         path.write_text(text, encoding='utf-8', newline='')
-        own.append(entry(name or f'Slot {n} (empty)', text, i, True, f'{RAW}/{n}.user.js'))
+        own.append(entry(name or 'Empty Slot', text, i, True, f'{RAW}/{n}.user.js'))
 
     external = []
     for pos, (name, meta) in enumerate(sorted(cfg['external'].items(), key=lambda kv: kv[0].lower()), SLOTS + 1):

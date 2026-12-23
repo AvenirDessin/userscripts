@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Dictation Hotkey
-// @namespace    https://github.com/AvenirDessin/userscripts
-// @version      2026.12.23.1253
+// @namespace    https://github.com/AvenirDessin/userscripts/slots/03
+// @version      2026.12.23.1309
 // @description  在 claude.ai 和 chatgpt.com 网页版用 右Alt+右Ctrl 开始 / 结束语音听写（等同于点击输入框里的听写按钮）
 // @match        https://claude.ai/*
 // @match        https://chatgpt.com/*

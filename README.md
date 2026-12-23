@@ -20,7 +20,7 @@ Tampermonkey only reads from this repo. Each slot file has a fixed update URL, s
 | 03 | Dictation Hotkey |
 | 04 | Stop Auto Scroll |
 | 05 | Turn Off the Light |
-| 06–20 | (empty) |
+| 06–20 | Empty Slot |
 
 Rules:
 
