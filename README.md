@@ -56,5 +56,5 @@ All updates below were started by a manual Trigger Update; the automatic daily c
 - Importing a `.txt` pack restores each script's position and enabled state.
 - Tampermonkey keeps its own copy of each script's sites (`@match`/`@include`); an import takes that copy from the pack, and an update re-reads it from the header.
 - An external script imported from a pack is updated in place when its author publishes a new version (no duplicate, enabled state and position kept).
-- Reinstalling an external script from its Greasy Fork link did not recognize the copy imported from a pack and added a second, enabled entry. So an external script that came from a pack is never reinstalled from its link.
+- Reinstalling an external script from its Greasy Fork link did not recognize the copy imported from a pack and added a second, enabled entry. So an external script that came from a pack is never reinstalled from its link *(also in memory)*.
 - The "No update found" message after Trigger Update is unreliable: it appeared even when scripts were updated. Check the Version column.
