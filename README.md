@@ -1,16 +1,16 @@
 # userscripts
 
-Tampermonkey only reads from this repo. Each slot file has a fixed update URL; a script assigned to a slot must keep that slot's `@updateURL` and `@downloadURL`. To free a slot, put the empty stub back with a higher `@version`.
+Tampermonkey only reads from this repo. Each slot file has a fixed update URL; a script assigned to a slot must keep that slot's `@updateURL` and `@downloadURL`. To free a slot, put the empty stub back with a `@version` higher than the script's last one. A script can only go into a slot whose current version is lower than its own: slots 01 and 02 sit at stub versions 3 and 2 after testing.
 
 | Slot | Script |
 |---|---|
 | 01 | (empty) |
 | 02 | (empty) |
-| 03 | (empty) |
-| 04 | (empty) |
-| 05 | (empty) |
-| 06 | (empty) |
-| 07 | (empty) |
+| 03 | Bilibili Audio Only |
+| 04 | Bilingual Webpage Translate |
+| 05 | Dictation Hotkey |
+| 06 | Stop Auto Scroll |
+| 07 | Turn Off the Light |
 | 08 | (empty) |
 | 09 | (empty) |
 | 10 | (empty) |
