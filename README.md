@@ -39,3 +39,8 @@ Install Tampermonkey, then Utilities → Import from file → `All Scripts.txt` 
 - Code-only updates install without asking ("Don't ask me for simple script updates" is on).
 - Filling or freeing a slot changes `@match` / `@grant`, so Tampermonkey opens its update page once for confirmation.
 - `raw.githubusercontent.com` caches files for up to about 5 minutes after a push.
+- A name-only change installs without asking.
+- A manual Trigger Update also updates disabled scripts; the script stays disabled and keeps its position.
+- Importing a `.txt` pack restores each script's position and enabled state.
+- Tampermonkey keeps its own copy of each script's sites (`@match`/`@include`); an import takes that copy from the pack, and an update re-reads it from the header.
+- Reinstalling an external script from Greasy Fork over one imported from a pack added a second, enabled entry instead of replacing it; author updates still replace it in place. Don't reinstall external scripts.

@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         Empty Slot 20 Rename Test
+// @name         Empty Slot 20
 // @namespace    https://github.com/AvenirDessin/userscripts
-// @version      2026.12.23.1333
+// @version      2026.12.23.1335
 // @description  Empty slot. Filled from the repo when a script is assigned to it.
 // @match        https://slot.invalid/*
 // @grant        none
