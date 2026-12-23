@@ -43,4 +43,6 @@ Install Tampermonkey, then Utilities → Import from file → `All Scripts.txt` 
 - A manual Trigger Update also updates disabled scripts; the script stays disabled and keeps its position.
 - Importing a `.txt` pack restores each script's position and enabled state.
 - Tampermonkey keeps its own copy of each script's sites (`@match`/`@include`); an import takes that copy from the pack, and an update re-reads it from the header.
-- Reinstalling an external script from Greasy Fork over one imported from a pack added a second, enabled entry instead of replacing it; author updates still replace it in place. Don't reinstall external scripts.
+- An external script imported from a pack is updated in place when its author publishes a new version (no duplicate, enabled state and position kept).
+- Installing or reinstalling an external script from its Greasy Fork link does not recognize the copy imported from a pack and adds a second, enabled entry. Don't install external scripts from links on a device restored from a pack.
+- The "No update found" message after Trigger Update is unreliable: it appeared even when scripts were updated. Check the Version column.
