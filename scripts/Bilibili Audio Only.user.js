@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Bilibili Audio Only
 // @namespace    allen.userscripts
-// @version      1.2.0
+// @version      1.2.1
 // @description  哔哩哔哩直播只听声音：在画质菜单里选「纯音频」，弹幕和聊天照常；断线自动续上。
 // @author       天冰致琴（原作者）；Allen（修改）
 // @license      MIT
@@ -55,6 +55,7 @@
     recoverCount: 0,
     generation: 0,
     statusTimer: null,
+    shownPlaying: false,
   };
 
   if (!state.roomId) return;
@@ -306,6 +307,17 @@
   function stopNativePlayer() {
     state.livePlayer.pause();
     state.nativeStopped = true;
+    state.shownPlaying = false;
+  }
+
+  // 控制栏的播放/暂停图标只看原视频的 play、pause 事件，补发一个就能让它跟着纯音频走；
+  // 原视频本身仍是暂停的，不会恢复下载
+  function showPlaying(playing) {
+    if (!state.enabled || state.shownPlaying === playing) return;
+    const video = getNativeVideo();
+    if (!video) return;
+    state.shownPlaying = playing;
+    video.dispatchEvent(new Event(playing ? 'play' : 'pause'));
   }
 
   function destroyPipe(pipe) {
@@ -367,18 +379,22 @@
     // 服务器正常关闭连接时不报 ERROR，只有这个事件
     player.on(lib.Events.LOADING_COMPLETE, () => onBroken('音频流结束'));
 
-    // 键盘媒体键等在别处按下的暂停：不当作断流，等用户继续
+    // 控制栏或键盘媒体键按下的暂停：不当作断流，等用户继续
     media.addEventListener('pause', () => {
       if (pipe !== state.pipe || pipe.destroyed || media.ended || !state.enabled) return;
       state.waitingGesture = true;
-      setStatus('已暂停，点这里继续', 'warning');
+      clearRecover();
+      setStatus('');
+      showPlaying(false);
       updateButton();
     });
     media.addEventListener('playing', () => {
-      if (pipe !== state.pipe || !state.waitingGesture) return;
+      if (pipe !== state.pipe || pipe.destroyed || !state.enabled) return;
       pipe.lastMoveAt = Date.now();
+      showPlaying(true);
+      if (!state.waitingGesture) return;
       state.waitingGesture = false;
-      setStatus('纯音频播放中', 'success');
+      setStatus('');
       updateButton();
     });
 
@@ -470,6 +486,7 @@
         pipe.startedAt = pipe.lastMoveAt = Date.now();
         state.waitingGesture = false;
         state.offlineSince = 0;
+        showPlaying(true);
         setStatus('纯音频播放中', 'success');
         updateButton();
         return;
@@ -478,6 +495,7 @@
 
         if (err?.name === 'NotAllowedError') {
           state.waitingGesture = true;
+          showPlaying(false);
           setStatus('浏览器阻止了自动播放，点这里播放', 'warning');
           updateButton();
           return;
@@ -692,6 +710,32 @@
     }
   }
 
+  // 控制栏的暂停键：停的是纯音频
+  function togglePause() {
+    if (state.waitingGesture) {
+      resumeAfterGesture();
+    } else if (state.pipe) {
+      state.pipe.media.pause();
+    } else {
+      // 正在重连、还没有声音：先停下，等用户继续
+      state.waitingGesture = true;
+      clearRecover();
+      setStatus('');
+      showPlaying(false);
+      updateButton();
+    }
+  }
+
+  // 控制栏的刷新键：重新连接纯音频，暂停中也会开始播放
+  function reloadAudio() {
+    if (state.recovering) return;
+    clearRecover();
+    state.recoverCount = 0;
+    state.waitingGesture = false;
+    setStatus('');
+    recover(state.generation);
+  }
+
   function disableAudioOnly(message = '', { nativePlaying = false } = {}) {
     state.generation += 1;
     state.enabled = false;
@@ -724,6 +768,7 @@
     }
 
     state.nativeStopped = false;
+    state.shownPlaying = false;
     state.livePlayer = null;
     applyCover();
     updateButton();
@@ -856,6 +901,21 @@
       return;
     }
 
+    // 控制栏左侧依次是播放/暂停、刷新：纯音频开着时改为控制纯音频
+    const icon = target.closest('#live-player .left-area > .icon');
+    if (icon && state.enabled) {
+      const index = [...icon.parentElement.children]
+        .filter(el => el.matches('.icon'))
+        .indexOf(icon);
+      if (index === 0 || index === 1) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (index === 0) togglePause();
+        else reloadAudio();
+        return;
+      }
+    }
+
     // 选了某个画质：回到视频，画面出来后再切过去（重新加载会把画质重置为自动）
     const native = target.closest('#live-player .quality-wrap .list-it');
     if (!native || !isOn() || !QUALITY_TEXT.test(native.textContent)) return;
@@ -905,8 +965,9 @@
     }
   }
 
+  // 只看真的播放；showPlaying() 补发的事件不算
   document.addEventListener('play', event => {
-    if (event.target === getNativeVideo()) setTimeout(onNativePlay);
+    if (event.isTrusted && event.target === getNativeVideo()) setTimeout(onNativePlay);
   }, true);
 
   // 音量跟随播放器自己的音量条
