@@ -32,10 +32,12 @@ Rules, each with its reason so it can be re-derived. Allen's own conventions (ho
 
 ## Working in this repo
 
-1. Add or change a script in `scripts/` (its own `@name` and `@version` as written).
-2. For a new script, put its name in the lowest empty slot in `slots.json` and in `order` where it should show.
-3. Run `python3 tools/build.py`, commit and push to `main`.
-4. Tell Allen what changed. Code-only changes arrive by themselves; filling or freeing a slot asks him to confirm once on his devices.
+1. Work on a branch, not on `main`. Every device fetches `main`; a branch gives a version under test a public raw URL that a live page can load, without reaching any device.
+2. Add or change a script in `scripts/` (its own `@name` and `@version` as written).
+3. For a new script, put its name in the lowest empty slot in `slots.json` and in `order` where it should show.
+4. Run `python3 tools/build.py`, commit and push the branch.
+5. Open a PR and merge it (REST: `POST pulls`, then `PUT pulls/<number>/merge`). The repo deletes the branch on merge (Settings → Automatically delete head branches), because Claude's session can open and merge PRs over REST but cannot delete a branch (tested 2026-12-25).
+6. Tell Allen what changed. Code-only changes arrive by themselves; filling or freeing a slot asks him to confirm once on his devices.
 
 ## New device
 
