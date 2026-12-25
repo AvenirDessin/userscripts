@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Bilibili Audio Only
 // @namespace    https://github.com/AvenirDessin/userscripts
-// @version      2026.12.23.1316
+// @version      2026.12.25.1253
 // @description  哔哩哔哩直播只听声音：在画质菜单里选「纯音频」，弹幕和聊天照常；断线自动续上。
 // @author       天冰致琴（原作者）；Allen（修改）
 // @license      MIT
@@ -13,7 +13,7 @@
 // @updateURL    https://raw.githubusercontent.com/AvenirDessin/userscripts/main/slots/01.user.js
 // @downloadURL  https://raw.githubusercontent.com/AvenirDessin/userscripts/main/slots/01.user.js
 // ==/UserScript==
-// Script version: 1.2.0
+// Script version: 1.2.1
 
 // 改自 Bilibili Live Audio Only 1.3.0（MIT，作者 天冰致琴）
 // https://greasyfork.org/zh-CN/scripts/596883-bilibili-live-audio-only
@@ -58,6 +58,7 @@
     recoverCount: 0,
     generation: 0,
     statusTimer: null,
+    shownPlaying: false,
   };
 
   if (!state.roomId) return;
@@ -309,6 +310,19 @@
   function stopNativePlayer() {
     state.livePlayer.pause();
     state.nativeStopped = true;
+    state.shownPlaying = false;
+  }
+
+  // 控制栏的播放/暂停图标跟着原视频的 playing、pause 事件变，补发事件就能让它跟着纯音频走；
+  // 原视频本身仍是暂停的，不会恢复下载
+  function showPlaying(playing) {
+    if (!state.enabled || state.shownPlaying === playing) return;
+    const video = getNativeVideo();
+    if (!video) return;
+    state.shownPlaying = playing;
+    for (const type of playing ? ['play', 'playing'] : ['pause']) {
+      video.dispatchEvent(new Event(type));
+    }
   }
 
   function destroyPipe(pipe) {
@@ -370,18 +384,22 @@
     // 服务器正常关闭连接时不报 ERROR，只有这个事件
     player.on(lib.Events.LOADING_COMPLETE, () => onBroken('音频流结束'));
 
-    // 键盘媒体键等在别处按下的暂停：不当作断流，等用户继续
+    // 控制栏或键盘媒体键按下的暂停：不当作断流，等用户继续
     media.addEventListener('pause', () => {
       if (pipe !== state.pipe || pipe.destroyed || media.ended || !state.enabled) return;
       state.waitingGesture = true;
-      setStatus('已暂停，点这里继续', 'warning');
+      clearRecover();
+      setStatus('');
+      showPlaying(false);
       updateButton();
     });
     media.addEventListener('playing', () => {
-      if (pipe !== state.pipe || !state.waitingGesture) return;
+      if (pipe !== state.pipe || pipe.destroyed || !state.enabled) return;
       pipe.lastMoveAt = Date.now();
+      showPlaying(true);
+      if (!state.waitingGesture) return;
       state.waitingGesture = false;
-      setStatus('纯音频播放中', 'success');
+      setStatus('');
       updateButton();
     });
 
@@ -473,6 +491,7 @@
         pipe.startedAt = pipe.lastMoveAt = Date.now();
         state.waitingGesture = false;
         state.offlineSince = 0;
+        showPlaying(true);
         setStatus('纯音频播放中', 'success');
         updateButton();
         return;
@@ -481,6 +500,7 @@
 
         if (err?.name === 'NotAllowedError') {
           state.waitingGesture = true;
+          showPlaying(false);
           setStatus('浏览器阻止了自动播放，点这里播放', 'warning');
           updateButton();
           return;
@@ -695,7 +715,33 @@
     }
   }
 
-  function disableAudioOnly(message = '', { nativePlaying = false } = {}) {
+  // 控制栏的暂停键：停的是纯音频
+  function togglePause() {
+    if (state.waitingGesture) {
+      resumeAfterGesture();
+    } else if (state.pipe) {
+      state.pipe.media.pause();
+    } else {
+      // 正在重连、还没有声音：先停下，等用户继续
+      state.waitingGesture = true;
+      clearRecover();
+      setStatus('');
+      showPlaying(false);
+      updateButton();
+    }
+  }
+
+  // 控制栏的刷新键：重新连接纯音频，暂停中也会开始播放
+  function reloadAudio() {
+    if (state.recovering) return;
+    clearRecover();
+    state.recoverCount = 0;
+    state.waitingGesture = false;
+    setStatus('');
+    recover(state.generation);
+  }
+
+  function disableAudioOnly(message = '') {
     state.generation += 1;
     state.enabled = false;
     state.connecting = false;
@@ -713,9 +759,7 @@
 
     const player = state.livePlayer || getLivePlayer();
 
-    if (nativePlaying) {
-      setStatus('');
-    } else if (state.nativeStopped && player && typeof player.reload === 'function') {
+    if (state.nativeStopped && player && typeof player.reload === 'function') {
       try {
         player.reload();
         setStatus(message || '已恢复视频', message ? 'error' : 'success');
@@ -727,6 +771,7 @@
     }
 
     state.nativeStopped = false;
+    state.shownPlaying = false;
     state.livePlayer = null;
     applyCover();
     updateButton();
@@ -859,6 +904,22 @@
       return;
     }
 
+    // 控制栏左侧依次是播放/暂停、刷新：纯音频开着时改为控制纯音频
+    // 图标会随状态重画，点到的元素可能已不在页面里，所以不限定在 #live-player 内
+    const icon = target.closest('.left-area > .icon');
+    if (icon && state.enabled) {
+      const index = [...icon.parentElement.children]
+        .filter(el => el.matches('.icon'))
+        .indexOf(icon);
+      if (index === 0 || index === 1) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (index === 0) togglePause();
+        else reloadAudio();
+        return;
+      }
+    }
+
     // 选了某个画质：回到视频，画面出来后再切过去（重新加载会把画质重置为自动）
     const native = target.closest('#live-player .quality-wrap .list-it');
     if (!native || !isOn() || !QUALITY_TEXT.test(native.textContent)) return;
@@ -889,27 +950,24 @@
     }
   }
 
-  // 原视频又播放了：用户刚点过播放器，就是想看视频；否则是页面自己恢复的，再停掉
-  let lastPlayerClick = 0;
-  document.addEventListener('pointerdown', event => {
-    if (event.target instanceof Element &&
-        event.target.closest('#live-player') &&
-        !event.target.closest('.blao-item, #blao-status')) {
-      lastPlayerClick = Date.now();
-    }
-  }, true);
-
+  // 原视频又播放了：是页面自己恢复的，再停掉。回到视频只走画质菜单
   function onNativePlay() {
     if (!state.enabled) return;
-    if (Date.now() - lastPlayerClick < 3000) {
-      disableAudioOnly('', { nativePlaying: true });
-    } else {
-      try { (state.livePlayer || getLivePlayer())?.pause(); } catch {}
-    }
+    try { (state.livePlayer || getLivePlayer())?.pause(); } catch {}
   }
 
+  // 只看真的播放、暂停；showPlaying() 补发的事件不算
   document.addEventListener('play', event => {
-    if (event.target === getNativeVideo()) setTimeout(onNativePlay);
+    if (event.isTrusted && event.target === getNativeVideo()) setTimeout(onNativePlay);
+  }, true);
+
+  // 原视频真的暂停后图标会变成「播放」，按纯音频的状态改回来
+  document.addEventListener('pause', event => {
+    if (!event.isTrusted || event.target !== getNativeVideo() || !state.enabled) return;
+    state.shownPlaying = false;
+    setTimeout(() => {
+      if (state.pipe && !state.pipe.media.paused) showPlaying(true);
+    });
   }, true);
 
   // 音量跟随播放器自己的音量条
