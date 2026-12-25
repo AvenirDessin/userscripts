@@ -738,7 +738,7 @@
     recover(state.generation);
   }
 
-  function disableAudioOnly(message = '', { nativePlaying = false } = {}) {
+  function disableAudioOnly(message = '') {
     state.generation += 1;
     state.enabled = false;
     state.connecting = false;
@@ -756,9 +756,7 @@
 
     const player = state.livePlayer || getLivePlayer();
 
-    if (nativePlaying) {
-      setStatus('');
-    } else if (state.nativeStopped && player && typeof player.reload === 'function') {
+    if (state.nativeStopped && player && typeof player.reload === 'function') {
       try {
         player.reload();
         setStatus(message || '已恢复视频', message ? 'error' : 'success');
@@ -904,7 +902,8 @@
     }
 
     // 控制栏左侧依次是播放/暂停、刷新：纯音频开着时改为控制纯音频
-    const icon = target.closest('#live-player .left-area > .icon');
+    // 图标会随状态重画，点到的元素可能已不在页面里，所以不限定在 #live-player 内
+    const icon = target.closest('.left-area > .icon');
     if (icon && state.enabled) {
       const index = [...icon.parentElement.children]
         .filter(el => el.matches('.icon'))
@@ -948,28 +947,24 @@
     }
   }
 
-  // 原视频又播放了：用户刚点过播放器，就是想看视频；否则是页面自己恢复的，再停掉
-  let lastPlayerClick = 0;
-  document.addEventListener('pointerdown', event => {
-    if (event.target instanceof Element &&
-        event.target.closest('#live-player') &&
-        !event.target.closest('.blao-item, #blao-status')) {
-      lastPlayerClick = Date.now();
-    }
-  }, true);
-
+  // 原视频又播放了：是页面自己恢复的，再停掉。回到视频只走画质菜单
   function onNativePlay() {
     if (!state.enabled) return;
-    if (Date.now() - lastPlayerClick < 3000) {
-      disableAudioOnly('', { nativePlaying: true });
-    } else {
-      try { (state.livePlayer || getLivePlayer())?.pause(); } catch {}
-    }
+    try { (state.livePlayer || getLivePlayer())?.pause(); } catch {}
   }
 
-  // 只看真的播放；showPlaying() 补发的事件不算
+  // 只看真的播放、暂停；showPlaying() 补发的事件不算
   document.addEventListener('play', event => {
     if (event.isTrusted && event.target === getNativeVideo()) setTimeout(onNativePlay);
+  }, true);
+
+  // 原视频真的暂停后图标会变成「播放」，按纯音频的状态改回来
+  document.addEventListener('pause', event => {
+    if (!event.isTrusted || event.target !== getNativeVideo() || !state.enabled) return;
+    state.shownPlaying = false;
+    setTimeout(() => {
+      if (state.pipe && !state.pipe.media.paused) showPlaying(true);
+    });
   }, true);
 
   // 音量跟随播放器自己的音量条
