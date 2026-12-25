@@ -310,14 +310,16 @@
     state.shownPlaying = false;
   }
 
-  // 控制栏的播放/暂停图标只看原视频的 play、pause 事件，补发一个就能让它跟着纯音频走；
+  // 控制栏的播放/暂停图标跟着原视频的 playing、pause 事件变，补发事件就能让它跟着纯音频走；
   // 原视频本身仍是暂停的，不会恢复下载
   function showPlaying(playing) {
     if (!state.enabled || state.shownPlaying === playing) return;
     const video = getNativeVideo();
     if (!video) return;
     state.shownPlaying = playing;
-    video.dispatchEvent(new Event(playing ? 'play' : 'pause'));
+    for (const type of playing ? ['play', 'playing'] : ['pause']) {
+      video.dispatchEvent(new Event(type));
+    }
   }
 
   function destroyPipe(pipe) {
