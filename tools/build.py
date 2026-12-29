@@ -1,4 +1,4 @@
-"""Build slots/NN.user.js from scripts/ and slots.json, then the two import packs.
+"""Build slots/slot-NN.user.js from scripts/ and slots.json, then the two import packs.
 
 A slot's @version is the build time (YYYY.MM.DD.HHMM) and only changes when the
 slot's content changes. Run from the repo root: python3 tools/build.py
@@ -57,7 +57,7 @@ def to_slot(source, n):
         lines.pop()
     name_at = next(i for i, l in enumerate(lines) if re.match(r'\s*//\s*@name\s', l))
     lines[name_at + 1:name_at + 1] = [f'// @namespace    {NS}', '// @version      {VERSION}']
-    lines += [f'// @updateURL    {RAW}/{n}.user.js', f'// @downloadURL  {RAW}/{n}.user.js']
+    lines += [f'// @updateURL    {RAW}/slot-{n}.user.js', f'// @downloadURL  {RAW}/slot-{n}.user.js']
     new_header = '\n'.join(['// ==UserScript==', *lines, '// ==/UserScript=='])
     if own_version:
         new_header += f'\n// Script version: {own_version}'
@@ -99,7 +99,7 @@ def main():
         name = cfg['slots'].get(n)
         body = to_slot((ROOT / 'scripts' / f'{name}.user.js').read_text(encoding='utf-8'), n) if name else \
             to_slot(stub(n), n)
-        path = ROOT / 'slots' / f'{n}.user.js'
+        path = ROOT / 'slots' / f'slot-{n}.user.js'
         version = STAMP
         if path.exists():
             old = path.read_text(encoding='utf-8')
@@ -108,7 +108,11 @@ def main():
                 version = m.group(1)
         text = body.replace('{VERSION}', version, 1)
         path.write_text(text, encoding='utf-8', newline='')
-        own.append(entry(name or f'Empty Slot {n}', text, i, True, f'{RAW}/{n}.user.js'))
+        # Transition (2026-12-29): devices installed before the rename still fetch slots/NN.user.js.
+        # An identical copy there carries the new update URL to them; delete these copies once every
+        # device shows slot-NN in its Update URL.
+        (ROOT / 'slots' / f'{n}.user.js').write_text(text, encoding='utf-8', newline='')
+        own.append(entry(name or f'Empty Slot {n}', text, i, True, f'{RAW}/slot-{n}.user.js'))
 
     external = []
     for pos, (name, meta) in enumerate(cfg['external'].items(), SLOTS + 1):

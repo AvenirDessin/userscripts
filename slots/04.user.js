@@ -1,15 +1,15 @@
 // ==UserScript==
 // @name         Stop Auto Scroll
 // @namespace    https://github.com/AvenirDessin/userscripts
-// @version      2026.12.23.1316
+// @version      2026.12.29.0954
 // @description  读到一半引用提问、回车后，页面停在原阅读位置，不再跳到底部；回复生成时也不强制跟随。只有你本来就停在底部时才照常跟随。Alt+Shift+S 开/关。
 // @match        https://chatgpt.com/*
 // @match        https://chat.openai.com/*
 // @run-at       document-start
 // @grant        none
 // @inject-into  page
-// @updateURL    https://raw.githubusercontent.com/AvenirDessin/userscripts/main/slots/04.user.js
-// @downloadURL  https://raw.githubusercontent.com/AvenirDessin/userscripts/main/slots/04.user.js
+// @updateURL    https://raw.githubusercontent.com/AvenirDessin/userscripts/main/slots/slot-04.user.js
+// @downloadURL  https://raw.githubusercontent.com/AvenirDessin/userscripts/main/slots/slot-04.user.js
 // ==/UserScript==
 // Script version: 2.0.1
 

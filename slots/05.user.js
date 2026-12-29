@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Turn Off the Light
 // @namespace    https://github.com/AvenirDessin/userscripts
-// @version      2026.12.23.1316
+// @version      2026.12.29.0954
 // @description  Turn off the Bilibili light in one click (press i or I)
 // @match        https://www.bilibili.com/video/*
 // @match        https://www.bilibili.com/bangumi/play/*
@@ -9,8 +9,8 @@
 // @match        https://www.bilibili.com/festival/*
 // @grant        none
 // @run-at       document-idle
-// @updateURL    https://raw.githubusercontent.com/AvenirDessin/userscripts/main/slots/05.user.js
-// @downloadURL  https://raw.githubusercontent.com/AvenirDessin/userscripts/main/slots/05.user.js
+// @updateURL    https://raw.githubusercontent.com/AvenirDessin/userscripts/main/slots/slot-05.user.js
+// @downloadURL  https://raw.githubusercontent.com/AvenirDessin/userscripts/main/slots/slot-05.user.js
 // ==/UserScript==
 // Script version: 2026-10-24
 
