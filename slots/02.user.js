@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Bilingual Webpage Translate
 // @namespace    https://github.com/AvenirDessin/userscripts
-// @version      2026.12.23.1316
+// @version      2026.12.29.0954
 // @description  Alt+Z 切换网页双语对照。裁剪自沉浸式翻译 1.36.5，只保留网页双语翻译
 // @match      *://*/*
 // @include    *
@@ -34,8 +34,8 @@
 // @connect    translate.googleapis.com
 // @connect    api-free.deepl.com
 // @connect    api.deepl.com
-// @updateURL    https://raw.githubusercontent.com/AvenirDessin/userscripts/main/slots/02.user.js
-// @downloadURL  https://raw.githubusercontent.com/AvenirDessin/userscripts/main/slots/02.user.js
+// @updateURL    https://raw.githubusercontent.com/AvenirDessin/userscripts/main/slots/slot-02.user.js
+// @downloadURL  https://raw.githubusercontent.com/AvenirDessin/userscripts/main/slots/slot-02.user.js
 // ==/UserScript==
 // Script version: 3.2.1
 
