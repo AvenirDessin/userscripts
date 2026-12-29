@@ -108,10 +108,6 @@ def main():
                 version = m.group(1)
         text = body.replace('{VERSION}', version, 1)
         path.write_text(text, encoding='utf-8', newline='')
-        # Transition (2026-12-29): devices installed before the rename still fetch slots/NN.user.js.
-        # An identical copy there carries the new update URL to them; delete these copies once every
-        # device shows slot-NN in its Update URL.
-        (ROOT / 'slots' / f'{n}.user.js').write_text(text, encoding='utf-8', newline='')
         own.append(entry(name or f'Empty Slot {n}', text, i, True, f'{RAW}/slot-{n}.user.js'))
 
     external = []
